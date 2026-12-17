@@ -11,7 +11,8 @@ const LESSON_PREFIX = 'animazioni/';
 export function App() {
   const hash = useHash();
   const [menuOpen, setMenuOpen] = useState(true);
-  const inLessons = hash === 'animazioni' || hash.startsWith(LESSON_PREFIX);
+  // Senza frammento nell'URL si apre la sezione Animazioni
+  const inLessons = hash === '' || hash === 'animazioni' || hash.startsWith(LESSON_PREFIX);
   const lesson = lessons.find(({ id }) => `${LESSON_PREFIX}${id}` === hash) ?? lessons[0];
   const exercise = exercises.find(({ id }) => id === hash) ?? exercises[0];
   const current = inLessons
