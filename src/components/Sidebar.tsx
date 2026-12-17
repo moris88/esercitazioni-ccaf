@@ -1,5 +1,6 @@
 import { groupLabels, lessons } from '../lessons';
 import type { Exercise } from '../types';
+import { PresentationList } from './PresentationList';
 
 interface SidebarProps {
   exercises: Exercise[];
@@ -26,6 +27,7 @@ export function Sidebar({ exercises, current }: SidebarProps) {
       >
         Scarica materiali (.zip)
       </a>
+      <PresentationList />
       <div className="mb-3 flex gap-1 rounded-xl bg-white p-1">
         <a
           href={`#${exercises[0].id}`}
