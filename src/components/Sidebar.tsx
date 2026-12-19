@@ -6,18 +6,20 @@ interface SidebarProps {
   exercises: Exercise[];
   /** Esercitazione o animazione in primo piano */
   current: { section: 'exercises' | 'lessons'; id: string };
+  /** Chiamata quando si sceglie una voce, per chiudere il pannello su schermi piccoli */
+  onNavigate?: () => void;
 }
 
 const TAB = 'min-w-0 flex-1 truncate rounded-lg px-2 py-2 text-center text-[0.8rem] font-bold';
 
-export function Sidebar({ exercises, current }: SidebarProps) {
+export function Sidebar({ exercises, current, onNavigate }: SidebarProps) {
   const inLessons = current.section === 'lessons';
   const groups = [...new Set(lessons.map(({ group }) => group))];
 
   return (
     <nav
       aria-label={inLessons ? 'Animazioni' : 'Esercitazioni'}
-      className="w-72 shrink-0 overflow-x-hidden overflow-y-auto bg-sand p-3"
+      className="fixed inset-y-0 left-0 z-30 w-72 max-w-[85vw] shrink-0 overflow-x-hidden overflow-y-auto bg-sand p-3 shadow-xl lg:static lg:z-auto lg:max-w-none lg:shadow-none"
     >
       <p className="px-3 py-2 font-serif text-xl font-bold">CCA-F</p>
       <a
@@ -31,6 +33,7 @@ export function Sidebar({ exercises, current }: SidebarProps) {
       <div className="mb-3 flex gap-1 rounded-xl bg-white p-1">
         <a
           href={`#${exercises[0].id}`}
+          onClick={onNavigate}
           aria-current={inLessons ? undefined : 'page'}
           className={`${TAB} ${inLessons ? 'hover:bg-sand' : 'bg-accent text-white'}`}
         >
@@ -38,6 +41,7 @@ export function Sidebar({ exercises, current }: SidebarProps) {
         </a>
         <a
           href={`#animazioni/${lessons[0].id}`}
+          onClick={onNavigate}
           aria-current={inLessons ? 'page' : undefined}
           className={`${TAB} ${inLessons ? 'bg-accent text-white' : 'hover:bg-sand'}`}
         >
@@ -54,6 +58,7 @@ export function Sidebar({ exercises, current }: SidebarProps) {
                   <a
                     key={id}
                     href={`#animazioni/${id}`}
+                    onClick={onNavigate}
                     aria-current={id === current.id ? 'page' : undefined}
                     className={`block rounded-lg px-3 py-2 ${id === current.id ? 'bg-accent text-white' : 'hover:bg-white'}`}
                   >
@@ -67,6 +72,7 @@ export function Sidebar({ exercises, current }: SidebarProps) {
             <a
               key={id}
               href={`#${id}`}
+              onClick={onNavigate}
               aria-current={id === current.id ? 'page' : undefined}
               className={`block rounded-lg px-3 py-2 ${id === current.id ? 'bg-accent text-white' : 'hover:bg-white'}`}
             >

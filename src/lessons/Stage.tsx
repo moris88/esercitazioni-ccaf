@@ -70,77 +70,80 @@ export function Stage({ scene, index }: StageProps) {
   const isFlowing = (from: string, to: string) => flows.some(([a, b]) => a === from && b === to);
 
   return (
-    <div className="relative mx-auto aspect-video w-full max-w-[calc((100vh_-_24rem)*16/9)] rounded-xl border border-line bg-white">
-      <svg
-        viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
-        className="absolute inset-0 size-full"
-        role="img"
-        aria-label="Schema della scena"
-      >
-        <defs>
-          <marker
-            id="head"
-            viewBox="0 0 10 10"
-            refX="5"
-            refY="5"
-            markerWidth="4"
-            markerHeight="4"
-            orient="auto"
-          >
-            <path d="M0 0L10 5L0 10z" className="fill-muted" />
-          </marker>
-        </defs>
-        {scene.links.map(([from, to]) => {
+    // Su schermi piccoli lo schema scorre in orizzontale, per non rimpicciolire le caselle
+    <div className="w-full overflow-x-auto">
+      <div className="relative mx-auto aspect-video w-full min-w-[36rem] rounded-xl border border-line bg-white xl:min-w-0 xl:max-w-[calc((100vh_-_24rem)*16/9)]">
+        <svg
+          viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
+          className="absolute inset-0 size-full"
+          role="img"
+          aria-label="Schema della scena"
+        >
+          <defs>
+            <marker
+              id="head"
+              viewBox="0 0 10 10"
+              refX="5"
+              refY="5"
+              markerWidth="4"
+              markerHeight="4"
+              orient="auto"
+            >
+              <path d="M0 0L10 5L0 10z" className="fill-muted" />
+            </marker>
+          </defs>
+          {scene.links.map(([from, to]) => {
+            const start = byId.get(from);
+            const end = byId.get(to);
+            if (!start || !end) return null;
+            const a = toView(start);
+            const b = toView(end);
+            const active = isFlowing(from, to);
+            const mid = `${(a.cx + b.cx) / 2} ${(a.cy + b.cy) / 2}`;
+            return (
+              <path
+                key={`${from}-${to}`}
+                d={`M${a.cx} ${a.cy}L${mid}L${b.cx} ${b.cy}`}
+                fill="none"
+                strokeWidth={active ? 0.9 : 0.6}
+                strokeDasharray={active ? '3 3' : undefined}
+                markerMid="url(#head)"
+                className={active ? 'animate-flow stroke-accent' : 'stroke-line'}
+              />
+            );
+          })}
+        </svg>
+        {actors.map((actor) => (
+          <ActorView key={actor.id} actor={actor} hot={hot.has(actor.id)} />
+        ))}
+        {flows.map(([from, to, text]) => {
           const start = byId.get(from);
           const end = byId.get(to);
           if (!start || !end) return null;
-          const a = toView(start);
-          const b = toView(end);
-          const active = isFlowing(from, to);
-          const mid = `${(a.cx + b.cx) / 2} ${(a.cy + b.cy) / 2}`;
+          const style = {
+            left: `${end.x}%`,
+            top: `${end.y}%`,
+            '--fx': `${start.x}%`,
+            '--fy': `${start.y}%`,
+            '--tx': `${end.x}%`,
+            '--ty': `${end.y}%`,
+          } as CSSProperties;
           return (
-            <path
-              key={`${from}-${to}`}
-              d={`M${a.cx} ${a.cy}L${mid}L${b.cx} ${b.cy}`}
-              fill="none"
-              strokeWidth={active ? 0.9 : 0.6}
-              strokeDasharray={active ? '3 3' : undefined}
-              markerMid="url(#head)"
-              className={active ? 'animate-flow stroke-accent' : 'stroke-line'}
-            />
+            <div
+              key={`${index}-${from}-${to}-${text}`}
+              style={style}
+              className="absolute z-20 flex -translate-x-1/2 -translate-y-1/2 animate-travel items-center gap-1"
+            >
+              <span className="size-4 rounded-full border-2 border-white bg-accent shadow" />
+              {text && (
+                <span className="rounded-md border border-accent bg-white px-2 py-0.5 text-xs font-bold whitespace-nowrap text-accent 2xl:text-sm">
+                  {text}
+                </span>
+              )}
+            </div>
           );
         })}
-      </svg>
-      {actors.map((actor) => (
-        <ActorView key={actor.id} actor={actor} hot={hot.has(actor.id)} />
-      ))}
-      {flows.map(([from, to, text]) => {
-        const start = byId.get(from);
-        const end = byId.get(to);
-        if (!start || !end) return null;
-        const style = {
-          left: `${end.x}%`,
-          top: `${end.y}%`,
-          '--fx': `${start.x}%`,
-          '--fy': `${start.y}%`,
-          '--tx': `${end.x}%`,
-          '--ty': `${end.y}%`,
-        } as CSSProperties;
-        return (
-          <div
-            key={`${index}-${from}-${to}-${text}`}
-            style={style}
-            className="absolute z-20 flex -translate-x-1/2 -translate-y-1/2 animate-travel items-center gap-1"
-          >
-            <span className="size-4 rounded-full border-2 border-white bg-accent shadow" />
-            {text && (
-              <span className="rounded-md border border-accent bg-white px-2 py-0.5 text-xs font-bold whitespace-nowrap text-accent 2xl:text-sm">
-                {text}
-              </span>
-            )}
-          </div>
-        );
-      })}
+      </div>
     </div>
   );
 }

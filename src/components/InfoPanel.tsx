@@ -22,13 +22,13 @@ export function InfoPanel({ exercise, diagram, path, revealed }: InfoPanelProps)
   }, [latest]);
 
   return (
-    <aside className="flex w-[21rem] shrink-0 flex-col border-l border-line 2xl:w-[25rem]">
+    <aside className="flex w-full shrink-0 flex-col border-t border-line xl:w-[21rem] xl:border-t-0 xl:border-l 2xl:w-[25rem]">
       {diagram && (
-        <div className="shrink-0 border-b border-line p-5">
+        <div className="shrink-0 border-b border-line p-4 md:p-5">
           <FlowDiagram diagram={diagram} path={path} />
         </div>
       )}
-      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5">
+      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 md:p-5">
         <section>
           <h2 className={HEADING}>Obiettivo</h2>
           <p>{exercise.goal}</p>

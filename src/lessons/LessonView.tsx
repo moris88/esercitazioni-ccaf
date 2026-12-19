@@ -16,8 +16,8 @@ function SceneAnimation({ lesson, scene }: { lesson: Lesson; scene: LessonScene 
   const atEnd = index === total - 1;
 
   return (
-    <div className="flex min-h-0 flex-1">
-      <div className="flex min-w-0 flex-1 flex-col gap-3 p-5">
+    <div className="flex flex-col xl:min-h-0 xl:flex-1 xl:flex-row">
+      <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 md:p-5">
         <p className="rounded-lg bg-sand px-4 py-3">
           <span className="font-bold text-accent">Cosa vediamo: </span>
           {scene.description}
@@ -32,7 +32,7 @@ function SceneAnimation({ lesson, scene }: { lesson: Lesson; scene: LessonScene 
         </p>
         <PlayerControls player={player} total={total} />
       </div>
-      <aside className="flex w-72 shrink-0 flex-col gap-5 overflow-y-auto border-l border-line p-5 2xl:w-80">
+      <aside className="flex w-full shrink-0 flex-col gap-5 border-t border-line p-4 md:p-5 xl:w-72 xl:overflow-y-auto xl:border-t-0 xl:border-l 2xl:w-80">
         <section>
           <h2 className="mb-2 text-sm font-bold text-accent uppercase">Obiettivo</h2>
           <p>{lesson.goal}</p>
@@ -59,12 +59,12 @@ export function LessonView({ lesson }: LessonViewProps) {
   const scene = lesson.scenes[sceneIndex];
 
   return (
-    <main className="flex min-w-0 flex-1 flex-col">
-      <header className="border-b border-line px-5 py-4">
+    <main className="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-y-auto">
+      <header className="border-b border-line px-4 py-4 md:px-5">
         <p className="text-sm font-bold text-accent uppercase">
           Animazione {lesson.code} · {lesson.lesson}
         </p>
-        <h1 className="font-serif text-3xl font-bold">{lesson.title}</h1>
+        <h1 className="font-serif text-2xl font-bold md:text-3xl">{lesson.title}</h1>
         <div className="mt-3 flex flex-wrap gap-2">
           {lesson.scenes.map((item, index) => (
             <button

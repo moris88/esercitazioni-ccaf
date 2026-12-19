@@ -11,12 +11,12 @@ export function ExerciseView({ exercise }: ExerciseViewProps) {
   const scene = exercise.scenes[sceneIndex];
 
   return (
-    <main className="flex min-w-0 flex-1 flex-col">
-      <header className="border-b border-line px-5 py-4">
+    <main className="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-y-auto">
+      <header className="border-b border-line px-4 py-4 md:px-5">
         <p className="text-sm font-bold text-accent uppercase">
           Esercitazione {exercise.code} · {exercise.lesson}
         </p>
-        <h1 className="font-serif text-3xl font-bold">{exercise.title}</h1>
+        <h1 className="font-serif text-2xl font-bold md:text-3xl">{exercise.title}</h1>
         <p className="text-muted">
           Dove: {exercise.place} · Durata: {exercise.minutes} min
         </p>

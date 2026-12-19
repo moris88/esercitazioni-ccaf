@@ -18,7 +18,7 @@ export function SimulatorWindow({ scene, chatTitle, index, progress }: Simulator
   return (
     <section
       aria-label="Simulazione"
-      className={`flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border shadow-lg ${
+      className={`flex h-[30rem] min-h-0 flex-col overflow-hidden rounded-xl border shadow-lg md:h-[36rem] xl:h-auto xl:flex-1 ${
         isChat
           ? 'border-line bg-white text-[17px]'
           : 'border-ink bg-ink font-mono text-[17px] leading-relaxed'
@@ -37,7 +37,7 @@ export function SimulatorWindow({ scene, chatTitle, index, progress }: Simulator
       {isChat ? (
         <ChatWindow scene={scene} chatTitle={chatTitle} index={index} progress={progress} />
       ) : (
-        <div className="flex min-h-0 flex-1 divide-x divide-line">
+        <div className="flex min-h-0 flex-1 flex-col divide-y divide-line md:flex-row md:divide-x md:divide-y-0">
           <SimulatorPane scene={scene} pane={0} index={index} progress={progress} />
           {scene.panes && <SimulatorPane scene={scene} pane={1} index={index} progress={progress} />}
         </div>

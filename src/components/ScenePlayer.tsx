@@ -22,8 +22,8 @@ export function ScenePlayer({ exercise, scene }: ScenePlayerProps) {
   const note = progress === 1 ? scene.steps[index].note : undefined;
 
   return (
-    <div className="flex min-h-0 flex-1">
-      <div className="flex min-w-0 flex-1 flex-col gap-4 p-5">
+    <div className="flex flex-col xl:min-h-0 xl:flex-1 xl:flex-row">
+      <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 md:p-5">
         <p className="rounded-lg bg-sand px-4 py-3">
           <span className="font-bold text-accent">Cosa vediamo: </span>
           {scene.description}

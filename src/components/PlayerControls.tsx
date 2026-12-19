@@ -1,6 +1,5 @@
 export type ControlAction =
-  | { type: 'toggle' | 'next' | 'prev' | 'restart' }
-  | { type: 'seek'; index: number };
+  { type: 'toggle' | 'next' | 'prev' | 'restart' } | { type: 'seek'; index: number };
 
 /** Quanto serve ai controlli: lo soddisfano sia il player delle esercitazioni sia quello delle animazioni */
 export interface ControlledPlayer {
@@ -42,7 +41,7 @@ export function PlayerControls({ player, total }: PlayerControlsProps) {
       <input
         type="range"
         aria-label="Passo della simulazione"
-        className="min-w-24 flex-1 accent-accent"
+        className="order-last w-full min-w-24 accent-accent md:order-none md:w-auto md:flex-1"
         min={0}
         max={total - 1}
         value={index}
