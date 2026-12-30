@@ -8,6 +8,7 @@
   --color-sand: #f3eeea;
   --color-blush: #f6e3de;
   --color-line: #e2d9d2;
+  --color-paper: #ffffff;
   --font-sans: "DejaVu Sans", Verdana, "Segoe UI", sans-serif;
   --font-serif: "DejaVu Serif", Georgia, serif;
   --font-mono: "DejaVu Sans Mono", "Cascadia Mono", Consolas, monospace;
@@ -50,8 +51,20 @@
   }
 }
 
+/* Tema scuro: stessi nomi di token, valori invertiti. Attivo con data-theme="dark" su <html>. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ink: #f3eeea;
+  --color-muted: #b3a8a1;
+  --color-accent: #d46b5a;
+  --color-sand: #242020;
+  --color-blush: #3a2622;
+  --color-line: #4a4240;
+  --color-paper: #1a1716;
+}
+
 body {
-  background: white;
+  background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
 }

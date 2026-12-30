@@ -8,7 +8,7 @@ function labelOf(file: string): string {
 /** Elenco a scomparsa delle presentazioni in public/, con link di download */
 export function PresentationList() {
   return (
-    <details className="mb-3 rounded-xl bg-white px-3 py-2">
+    <details className="mb-3 rounded-xl bg-paper px-3 py-2">
       <summary className="cursor-pointer text-sm font-bold text-accent">
         Presentazioni ({presentations.length})
       </summary>
