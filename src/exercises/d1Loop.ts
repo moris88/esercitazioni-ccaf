@@ -1,163 +1,42 @@
-import type { Diagram, Exercise } from '../types';
-
-const diagram: Diagram = {
-  nodes: [
-    { id: 'user', label: 'Utente', x: 62, y: 40 },
-    { id: 'claude', label: 'Claude', x: 258, y: 40 },
-    { id: 'tool', label: 'Strumento', x: 258, y: 175 },
-    { id: 'end', label: 'end_turn', x: 62, y: 175 },
-  ],
-  edges: [
-    { from: 'user', to: 'claude' },
-    { from: 'claude', to: 'tool' },
-    { from: 'tool', to: 'claude' },
-    { from: 'claude', to: 'end' },
-  ],
-};
+import type { Exercise } from '../types';
 
 export const d1Loop: Exercise = {
   id: 'd1-1',
   code: 'D1·1',
-  lesson: 'Il loop agentico',
+  area: 'Dominio 1 · Il loop agentico',
   title: 'Il loop, giro per giro',
   place: 'Claude Code',
   minutes: 8,
-  goal: 'Vedere dal vivo come Claude alterna richieste agli strumenti e risultati, finché ha ciò che serve per rispondere.',
-  observe: [
-    'A ogni giro Claude chiede uno strumento, riceve il risultato e decide il passo successivo.',
-    'In un giro può chiedere due strumenti insieme: ogni risultato torna legato alla sua richiesta.',
-    'Con A-999 la lettura dà errore: Claude lo spiega invece di inventare.',
-    'Il loop finisce quando Claude non chiede altri strumenti (end_turn).',
-    'Testo e richiesta di strumento possono stare nella stessa risposta: il testo non vuol dire «ho finito».',
+  goal: 'Vedere come Claude alterna richieste di strumenti e risultati finché ha ciò che gli serve per rispondere.',
+  materials: [
+    'Una cartella di prova con le cartelle ordini/ e spedizioni/ (file di esempio da fornire)',
+    'Un terminale aperto nella cartella di prova, con Claude Code avviato (comando: claude)',
   ],
-  exam: 'Il loop termina su stop_reason; testo e tool_use coesistono.',
-  scenes: [
+  task: [
+    'Chiedi lo stato di un ordine che richiede più letture.',
+    'Guarda nel dettaglio gli strumenti usati.',
+    'Ripeti con un ordine che non esiste e osserva come cambia la risposta.',
+  ],
+  solution: [
     {
-      id: 'a-101',
-      label: '1. Ordine A-101',
-      description:
-        'Claude Code lavora nella cartella di prova. La domanda riguarda l’ordine A-101: ogni riga con il nome di uno strumento è un’azione decisa da Claude, e sotto c’è ciò che riceve.',
-      simulator: 'code',
-      source: 'reale',
-      title: 'cartella-prova · modello sonnet',
-      diagram,
-      steps: [
-        {
-          kind: 'message',
-          role: 'user',
-          text: 'Il mio ordine A-101 a che punto è e quando arriva? Cerca nelle cartelle ordini e spedizioni.',
-          path: ['user', 'claude'],
-        },
-        {
-          kind: 'tool',
-          name: 'Glob',
-          input: '**/*',
-          result: 'spedizioni\\A-101.txt\nordini\\A-101.txt\nordini\\A-102.txt\n[…]',
-          status: 'ok',
-          path: ['claude', 'tool', 'claude'],
-          observe: [0],
-          note: 'Giro 1: prima guarda quali file ci sono. stop_reason = tool_use.',
-        },
-        {
-          kind: 'tool',
-          name: 'Read',
-          input: 'ordini\\A-101.txt',
-          result: 'Ordine: A-101\nCliente: Mario Rossi\nStato: spedito\nTotale: 149,99 euro',
-          status: 'ok',
-          path: ['claude', 'tool'],
-        },
-        {
-          kind: 'tool',
-          name: 'Read',
-          input: 'spedizioni\\A-101.txt',
-          result: 'Ordine: A-101\nCorriere: BRT\nConsegna prevista: 27/11/2026',
-          status: 'ok',
-          path: ['tool', 'claude'],
-          observe: [1],
-          note: 'Giro 2: due letture chieste nella stessa risposta.',
-        },
-        {
-          kind: 'message',
-          role: 'assistant',
-          text: 'Il tuo ordine A-101 è spedito. La consegna è prevista per venerdì 27/11/2026, cioè tra due giorni.\n[…]\nNei file non c’è un numero di tracking, quindi non posso dirti dove si trova ora il pacco.',
-          path: ['claude', 'end'],
-          observe: [3],
-          note: 'Nessun altro strumento richiesto: stop_reason = end_turn, il loop finisce.',
-        },
-      ],
+      text: 'Chiedi lo stato di un ordine. Claude legge più file, uno dopo l’altro: ogni lettura è un giro del loop.',
+      prompt: 'Il mio ordine A-101 a che punto è e quando arriva? Cerca nelle cartelle ordini e spedizioni.',
     },
     {
-      id: 'a-999',
-      label: '2. Ordine inesistente',
-      description:
-        'Stessa cartella, ma la scheda dell’ordine A-999 non esiste. La riga di errore è quella vera restituita dallo strumento di lettura: guardate che cosa fa Claude dopo.',
-      simulator: 'code',
-      source: 'reale',
-      title: 'cartella-prova · modello sonnet',
-      diagram,
-      steps: [
-        {
-          kind: 'message',
-          role: 'user',
-          text: "Leggi ordini/A-999.txt e dimmi a che punto è l'ordine.",
-          path: ['user', 'claude'],
-        },
-        {
-          kind: 'tool',
-          name: 'Read',
-          input: 'ordini\\A-999.txt',
-          result: 'File does not exist. […]',
-          status: 'error',
-          path: ['claude', 'tool', 'claude'],
-          note: 'Il risultato torna a Claude segnato come errore (is_error).',
-        },
-        {
-          kind: 'tool',
-          name: 'Glob',
-          input: '**/A-999*',
-          result: 'No files found',
-          status: 'ok',
-          path: ['claude', 'tool', 'claude'],
-          note: 'Claude prova un’altra strada prima di rispondere.',
-        },
-        {
-          kind: 'message',
-          role: 'assistant',
-          text: 'Non sono riuscito a leggere ordini/A-999.txt: il file non esiste […]. Ho anche cercato A-999* in tutta la cartella e non ho trovato nulla.\n\nPer andare avanti mi serve una di queste informazioni: […]',
-          path: ['claude', 'end'],
-          observe: [2],
-        },
-      ],
+      text: 'Premi Ctrl+O per vedere quali strumenti sono stati usati e che cosa hanno restituito.',
     },
     {
-      id: 'testo-e-strumenti',
-      label: '3. Testo e strumento insieme',
-      description:
-        'Una sola risposta di Claude contiene una frase e una richiesta di strumento. Chi leggesse solo la frase penserebbe che il lavoro sia finito.',
-      simulator: 'code',
-      source: 'esempio',
-      title: 'cartella-prova',
-      diagram,
-      steps: [
-        { kind: 'message', role: 'user', text: 'A che punto è l’ordine A-102?', path: ['user', 'claude'] },
-        { kind: 'message', role: 'assistant', text: 'Controllo subito la scheda dell’ordine.' },
-        {
-          kind: 'tool',
-          name: 'Read',
-          input: 'ordini\\A-102.txt',
-          result: 'Stato: in lavorazione',
-          status: 'ok',
-          path: ['claude', 'tool', 'claude'],
-          observe: [4],
-          note: 'Stessa risposta: un blocco text e un blocco tool_use. Conta stop_reason, non il testo.',
-        },
-        {
-          kind: 'message',
-          role: 'assistant',
-          text: 'L’ordine A-102 è in lavorazione.',
-          path: ['claude', 'end'],
-        },
-      ],
+      text: 'Ripeti con un ordine inesistente. Il loop si ferma quando Claude ha abbastanza informazioni per rispondere, anche se la risposta è “non trovato”.',
+      prompt: "Leggi ordini/A-999.txt e dimmi a che punto è l'ordine.",
+    },
+    {
+      text: 'Claude Code non mostra il motivo tecnico della fine del giro. Lo si riconosce così: se Claude chiede uno strumento, il loop continua; se risponde solo con testo, è finito.',
     },
   ],
+  check: [
+    'Hai visto almeno due letture di file prima della risposta.',
+    'Sai dire quando il loop è finito: quando Claude risponde senza chiedere altri strumenti.',
+    'Con l’ordine inesistente la risposta dice che non lo trova, senza inventare uno stato.',
+  ],
+  exam: 'Il loop continua finché il modello chiede strumenti; testo e richieste di strumenti possono coesistere nella stessa risposta.',
 };

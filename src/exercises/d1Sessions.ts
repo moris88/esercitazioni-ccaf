@@ -1,131 +1,52 @@
-import type { Diagram, Exercise } from '../types';
-
-const diagram: Diagram = {
-  nodes: [
-    { id: 'base', label: 'Sessione', x: 62, y: 40 },
-    { id: 'resume', label: 'Ripresa', x: 258, y: 40 },
-    { id: 'fork', label: 'Fork', x: 258, y: 175 },
-    { id: 'file', label: 'rimborsi.md', x: 62, y: 175 },
-  ],
-  edges: [
-    { from: 'file', to: 'base' },
-    { from: 'base', to: 'resume' },
-    { from: 'resume', to: 'fork' },
-    { from: 'file', to: 'resume' },
-  ],
-};
+import type { Exercise } from '../types';
 
 export const d1Sessions: Exercise = {
   id: 'd1-4',
   code: 'D1·4',
-  lesson: 'Scomposizione e sessioni',
+  area: 'Dominio 1 · Scomposizione e sessioni',
   title: 'Riprendere, aggiornare e ramificare una sessione',
   place: 'Claude Code',
   minutes: 8,
-  goal: 'Vedere che una sessione ripresa non si accorge delle modifiche ai file e provare un fork della sessione.',
-  observe: [
-    'Se risponde senza rileggere il file, usa informazioni vecchie: la sessione non rileva le modifiche da sola.',
-    'Dicendo cosa è cambiato, rilegge e corregge.',
-    'Il fork parte dalla stessa base con un nuovo ID: la sessione originale resta com’era.',
+  goal: 'Vedere che una sessione ripresa non si accorge delle modifiche ai file, e provare a ramificare una sessione.',
+  materials: [
+    'Una cartella di prova con il file procedure/rimborsi.md',
+    'Un terminale aperto nella cartella di prova',
   ],
-  exam: 'Risultati ancora validi: --resume; file cambiati: dillo esplicitamente o riparti con un riepilogo.',
-  scenes: [
+  task: [
+    'Fai spiegare una procedura.',
+    'Modifica il file fuori da Claude e riprendi la sessione.',
+    'Chiedi un’informazione senza dire che il file è cambiato, poi dillo esplicitamente.',
+    'Crea un ramo separato della sessione e rimetti il file come era.',
+  ],
+  solution: [
     {
-      id: 'ripresa',
-      label: '1. Riprendere e aggiornare',
-      description:
-        'Claude spiega una procedura; poi, fuori da Claude, il file viene modificato a mano. Alla ripresa della sessione la prima risposta usa ancora il dato vecchio.',
-      simulator: 'code',
-      source: 'reale',
-      title: 'cartella-prova · modello sonnet',
-      diagram,
-      steps: [
-        {
-          kind: 'message',
-          role: 'user',
-          text: 'Spiegami in 3 punti cosa prevede procedure/rimborsi.md',
-        },
-        {
-          kind: 'tool',
-          name: 'Read',
-          input: 'procedure\\rimborsi.md',
-          status: 'ok',
-          path: ['file', 'base'],
-        },
-        {
-          kind: 'message',
-          role: 'assistant',
-          text: '[…]\n1. Termine: il cliente può chiedere il rimborso entro 14 giorni dalla consegna.\n2. Fino a 100 euro: il rimborso è automatico.\n3. Sopra i 100 euro: serve l’approvazione di un responsabile. […]',
-        },
-        { kind: 'divider', text: 'Fuori da Claude: 14 giorni diventano 20', path: ['file'] },
-        { kind: 'divider', text: 'claude --resume' },
-        {
-          kind: 'message',
-          role: 'user',
-          text: 'Entro quanti giorni si può chiedere il rimborso?',
-          path: ['base', 'resume'],
-        },
-        {
-          kind: 'message',
-          role: 'assistant',
-          text: 'Entro 14 giorni dalla consegna.',
-          observe: [0],
-          note: 'Nessuna lettura: risponde con ciò che ha nel contesto. Può anche capitare che rilegga da solo.',
-        },
-        {
-          kind: 'message',
-          role: 'user',
-          text: 'Ho cambiato i giorni in procedure/rimborsi.md: rileggi il file e aggiorna la spiegazione.',
-        },
-        {
-          kind: 'tool',
-          name: 'Read',
-          input: 'procedure\\rimborsi.md',
-          status: 'ok',
-          path: ['file', 'resume'],
-        },
-        {
-          kind: 'message',
-          role: 'assistant',
-          text: 'Ho riletto il file. Il termine ora è di 20 giorni dalla consegna, non più 14. […]',
-          observe: [1],
-        },
-      ],
+      text: 'Chiedi una spiegazione in tre punti del file procedure/rimborsi.md. Nota quanti giorni indica il testo: sarà il dato da verificare.',
+      prompt: 'Spiegami in 3 punti cosa prevede procedure/rimborsi.md',
     },
     {
-      id: 'fork',
-      label: '2. Fork',
-      description:
-        'A sinistra la sessione originale, a destra una copia che parte dalla stessa storia. Gli ID sono diversi: ciò che si dice nella copia non arriva all’originale.',
-      simulator: 'terminal',
-      source: 'reale',
-      title: 'cartella-prova · ID abbreviati',
-      diagram,
-      panes: ['Sessione originale', 'Fork'],
-      steps: [
-        { kind: 'output', text: 'ID sessione: 3d30df68…', tone: 'muted', path: ['base', 'resume'] },
-        {
-          kind: 'command',
-          text: 'claude --resume --fork-session',
-          pane: 1,
-          path: ['resume', 'fork'],
-        },
-        {
-          kind: 'output',
-          text: 'ID sessione: 87c54b68…  (nuovo)',
-          tone: 'info',
-          pane: 1,
-          observe: [2],
-          note: 'Stessa storia fino a qui, poi due strade indipendenti.',
-        },
-        { kind: 'output', text: '> In una frase: e se volessimo 60 giorni?', pane: 1 },
-        {
-          kind: 'output',
-          text: 'Basterebbe cambiare "20" in "60" al punto 1 di procedure/rimborsi.md […]. Non ho modificato il file.',
-          pane: 1,
-          note: 'Il fork separa la conversazione, non i file: entrambe lavorano sulla stessa cartella.',
-        },
-      ],
+      text: 'Esci con /exit. Apri il file con il Blocco note (o TextEdit), cambia 14 giorni in 20 e salva.',
+    },
+    {
+      text: 'Riprendi la sessione con l’opzione --resume.',
+      prompt: 'claude --resume',
+    },
+    {
+      text: 'Chiedi quanti giorni ci sono per il rimborso, senza dire che hai cambiato il file. La risposta potrebbe ripetere il vecchio dato.',
+      prompt: 'Entro quanti giorni si può chiedere il rimborso?',
+    },
+    {
+      text: 'Ora dillo esplicitamente e chiedi a Claude di rileggere il file.',
+      prompt: 'Ho cambiato i giorni in procedure/rimborsi.md: rileggi il file e aggiorna la spiegazione.',
+    },
+    {
+      text: 'Esci e riprendi creando un ramo separato con --fork-session. Alla fine rimetti 14 giorni nel file.',
+      prompt: 'claude --resume --fork-session',
     },
   ],
+  check: [
+    'Hai visto che la risposta senza avviso poteva usare il dato vecchio.',
+    'Dopo aver detto il cambiamento, la risposta usa il nuovo dato.',
+    'Il file procedure/rimborsi.md è tornato a 14 giorni alla fine.',
+  ],
+  exam: 'Con --resume i risultati precedenti restano validi, ma i file cambiati vanno dichiarati o si riparte da un riepilogo.',
 };

@@ -3,154 +3,38 @@ import type { Exercise } from '../types';
 export const p6Data: Exercise = {
   id: 'p-6',
   code: 'P·6',
-  lesson: 'Pre-corso · Dati e archiviazione',
+  area: 'Pre-corso · Dati e archiviazione',
   title: 'SQL, transazioni, agenti e dati personali',
   place: 'Claude (app o claude.ai)',
   minutes: 8,
   goal: 'Leggere una query semplice e riconoscere le buone pratiche quando un agente accede a un database.',
-  observe: [
-    'La chiave esterna collega le tabelle: ordini.cliente_id punta a clienti.id.',
-    'Senza WHERE, un UPDATE o un DELETE agisce su tutte le righe.',
-    'In una transazione le operazioni riescono tutte o nessuna (rollback).',
-    'Meglio tool specifici con query parametrizzate che «esegui qualunque SQL».',
-    'Le PII si mascherano quando non servono.',
+  materials: ['Una chat nuova con Claude', 'Nessun file: il testo da copiare è in questa scheda'],
+  task: [
+    'Fatti spiegare una query SQL e che cosa cambierebbe senza la sua ultima riga.',
+    'Capisci che cosa fa un ROLLBACK in un bonifico che va in errore a metà.',
+    'Maschera i dati personali prima di inviare un testo a un modello.',
+  ],
+  solution: [
+    {
+      text: 'SQL è il linguaggio con cui si chiedono e si modificano i dati di un database. Leggi la query con l’aiuto di Claude e prova a dire che cosa cambia senza l’ultima riga.',
+      prompt:
+        "Spiega a chi non programma, poi dimmi che cosa cambia senza l'ultima riga:\nUPDATE ordini\nSET stato = 'annullato'\nWHERE id = 'A-102';",
+    },
+    {
+      text: 'Una transazione raggruppa più modifiche: o si completano tutte o nessuna. Il ROLLBACK annulla le modifiche già fatte se un passo fallisce.',
+      prompt:
+        'In un bonifico di 100 euro il primo conto è già stato addebitato e il secondo dà errore. Che cosa fa un ROLLBACK e che cosa succederebbe senza?',
+    },
+    {
+      text: 'Prima di inviare un testo a un modello conviene sostituire i dati personali con segnaposto. Qui i dati sono inventati.',
+      prompt:
+        'Sostituisci email e numero di carta con [EMAIL] e [CARTA]: «Cliente mario@esempio.it, carta 0000000000000000: chiede un rimborso». Poi dimmi perché in un’azienda è meglio farlo prima di inviare il testo a un modello.',
+    },
+  ],
+  check: [
+    'Sai dire che la query modifica tutte le righe, non solo quella desiderata, se manca il filtro WHERE.',
+    'Sai spiegare che senza ROLLBACK il primo conto resterebbe addebitato.',
+    'Il testo mascherato non contiene né l’email né il numero di carta.',
   ],
   exam: 'Privilegio minimo, query parametrizzate, pochi risultati; «nessun risultato» è diverso da «errore».',
-  scenes: [
-    {
-      id: 'sql',
-      label: '1. SELECT e JOIN',
-      description:
-        'Una domanda a un database scritta in SQL e, sotto, il risultato: nome e totale arrivano da due tabelle diverse.',
-      simulator: 'terminal',
-      source: 'esempio',
-      title: 'database di prova',
-      steps: [
-        {
-          kind: 'output',
-          text: 'SELECT o.id, c.nome, o.totale\nFROM ordini o\nJOIN clienti c ON c.id = o.cliente_id;',
-          tone: 'info',
-        },
-        {
-          kind: 'table',
-          columns: ['id', 'nome', 'totale'],
-          rows: [
-            ['A-101', 'Mario Rossi', '120.50'],
-            ['A-102', 'Mario Rossi', '80.00'],
-          ],
-          observe: [0],
-          note: 'Il nome sta in clienti, il totale in ordini: il JOIN li unisce.',
-        },
-      ],
-    },
-    {
-      id: 'where',
-      label: '2. Il WHERE dimenticato',
-      description:
-        'Lo stesso comando con e senza la riga WHERE. A destra la dimenticanza modifica tutti gli ordini.',
-      simulator: 'terminal',
-      source: 'esempio',
-      title: 'stesso comando, due esiti',
-      panes: ['Con WHERE', 'Senza WHERE'],
-      steps: [
-        { kind: 'output', pane: 0, text: "UPDATE ordini\nSET stato = 'annullato'\nWHERE id = 'A-102';" },
-        { kind: 'output', pane: 0, text: '1 riga modificata', tone: 'info' },
-        { kind: 'output', pane: 1, text: "UPDATE ordini\nSET stato = 'annullato';" },
-        {
-          kind: 'output',
-          pane: 1,
-          text: '18.432 righe modificate',
-          tone: 'error',
-          observe: [1],
-          note: 'Tutti gli ordini annullati. Per questo le scritture importanti si controllano nel codice.',
-        },
-      ],
-    },
-    {
-      id: 'transazione',
-      label: '3. Transazione',
-      description: 'Un bonifico che si interrompe a metà. Il comando ROLLBACK rimette tutto com’era.',
-      simulator: 'terminal',
-      source: 'esempio',
-      title: 'bonifico di 100 euro',
-      steps: [
-        { kind: 'output', text: 'BEGIN;' },
-        { kind: 'output', text: 'conto A: 500 → 400 ✓', tone: 'info' },
-        { kind: 'output', text: 'conto B: errore di connessione ✗', tone: 'error' },
-        {
-          kind: 'output',
-          text: 'ROLLBACK;\nconto A: 500',
-          observe: [2],
-          note: 'Senza transazione i 100 euro sarebbero spariti.',
-        },
-      ],
-    },
-    {
-      id: 'agente',
-      label: '4. Database e agenti',
-      description:
-        'Due modi di dare a Claude accesso ai dati: a sinistra può chiedere qualunque cosa, a destra solo ciò che serve.',
-      simulator: 'code',
-      source: 'esempio',
-      title: 'due modi di dare accesso ai dati',
-      panes: ['Tool «esegui SQL»', 'Tool specifico'],
-      steps: [
-        {
-          kind: 'tool',
-          pane: 0,
-          name: 'esegui_sql',
-          input: 'SELECT * FROM ordini',
-          result: '10.000 righe nel contesto',
-          status: 'error',
-        },
-        {
-          kind: 'tool',
-          pane: 0,
-          name: 'esegui_sql',
-          input: "… WHERE id = 'A-101' OR '1'='1'",
-          result: 'SQL injection: restituite tutte le righe',
-          status: 'error',
-          note: 'Il testo dell’utente è diventato parte della query.',
-        },
-        {
-          kind: 'tool',
-          pane: 1,
-          name: 'cerca_ordine',
-          input: 'ordine_id: "A-101"',
-          result: '{"id": "A-101", "stato": "spedito"}',
-          status: 'ok',
-        },
-        {
-          kind: 'tool',
-          pane: 1,
-          name: 'cerca_ordine',
-          input: "ordine_id: \"A-101' OR '1'='1\"",
-          result: 'Errore di convalida: formato ID non valido',
-          status: 'blocked',
-          observe: [3],
-          note: 'Parametro validato, query parametrizzata, solo i campi necessari.',
-        },
-      ],
-    },
-    {
-      id: 'pii',
-      label: '5. Dati personali',
-      description:
-        'Un messaggio con dati personali, prima e dopo il mascheramento. A Claude si invia solo la versione senza dati.',
-      simulator: 'terminal',
-      source: 'esempio',
-      title: 'mascheramento prima dell’invio',
-      steps: [
-        { kind: 'output', text: 'Cliente mario@esempio.it, carta 0000000000000000: chiede un rimborso' },
-        { kind: 'output', text: 'regex \\b\\d{16}\\b → carta   regex email → indirizzo', tone: 'muted' },
-        {
-          kind: 'output',
-          text: 'Cliente [EMAIL], carta [CARTA]: chiede un rimborso',
-          tone: 'info',
-          observe: [4],
-          note: 'Per classificare la richiesta quei dati non servono. Il numero di carta è fittizio.',
-        },
-      ],
-    },
-  ],
 };

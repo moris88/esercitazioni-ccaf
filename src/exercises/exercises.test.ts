@@ -1,37 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { createReducer, initialState, isFinished } from '../player/playerReducer';
 import { exercises } from './index';
 
-const scenes = exercises.flatMap((exercise) =>
-  exercise.scenes.map((scene) => ({ name: `${exercise.code} / ${scene.id}`, exercise, scene })),
-);
-
-describe('exercises', () => {
-  it('dovrebbe elencare le 25 esercitazioni con id univoci', () => {
+describe('esercitazioni', () => {
+  it('dovrebbe elencare le 25 esercitazioni con id e codici univoci', () => {
+    expect(exercises).toHaveLength(25);
     expect(new Set(exercises.map(({ id }) => id)).size).toBe(25);
+    expect(new Set(exercises.map(({ code }) => code)).size).toBe(25);
   });
 
-  it.each(scenes)('dovrebbe riprodurre fino alla fine $name', ({ scene }) => {
-    const reducer = createReducer(scene.steps);
-    const end = reducer({ ...initialState, playing: true }, { type: 'tick', ms: 3_600_000 });
-    expect(isFinished(end, scene.steps)).toBe(true);
+  it.each(exercises)('dovrebbe avere traccia, svolgimento e verifica in $code', (exercise) => {
+    expect(exercise.materials.length).toBeGreaterThan(0);
+    expect(exercise.task.length).toBeGreaterThan(0);
+    expect(exercise.solution.length).toBeGreaterThan(0);
+    expect(exercise.check.length).toBeGreaterThan(0);
   });
 
-  it.each(scenes)('dovrebbe usare riferimenti validi in $name', ({ exercise, scene }) => {
-    const nodes = scene.diagram?.nodes.map(({ id }) => id) ?? [];
-    const edges = scene.diagram?.edges.map(({ from, to }) => `${from}-${to}`) ?? [];
-    for (const step of scene.steps) {
-      for (const index of step.observe ?? []) expect(exercise.observe[index]).toBeDefined();
-      step.path?.forEach((id, i, path) => {
-        expect(nodes).toContain(id);
-        if (i > 0) expect(edges).toContain(`${path[i - 1]}-${id}`);
-      });
-      if (step.pane === 1) expect(scene.panes).toBeDefined();
+  it.each(exercises)('dovrebbe avere testi non vuoti in $code', (exercise) => {
+    for (const text of [exercise.title, exercise.goal, exercise.exam, exercise.place, exercise.area]) {
+      expect(text.trim()).not.toBe('');
     }
+    expect(exercise.minutes).toBeGreaterThan(0);
   });
 
-  it.each(exercises)('dovrebbe rivelare tutti i punti da osservare in $code', (exercise) => {
-    const revealed = exercise.scenes.flatMap((s) => s.steps.flatMap((step) => step.observe ?? []));
-    expect(new Set(revealed).size).toBe(exercise.observe.length);
+  it.each(exercises)('dovrebbe avere passi con testo e prompt non vuoti in $code', (exercise) => {
+    for (const step of exercise.solution) {
+      expect(step.text.trim()).not.toBe('');
+      if (step.prompt !== undefined) expect(step.prompt.trim()).not.toBe('');
+    }
   });
 });

@@ -3,112 +3,38 @@ import type { Exercise } from '../types';
 export const p1Basics: Exercise = {
   id: 'p-1',
   code: 'P·1',
-  lesson: 'Pre-corso · Prerequisiti tecnici',
+  area: 'Pre-corso · Prerequisiti tecnici',
   title: 'JSON, schema e regex con Claude',
   place: 'Claude (app o claude.ai)',
   minutes: 8,
-  goal: 'Toccare con mano tre basi del pre-corso: un JSON non valido, uno schema che descrive la forma e la differenza tra un controllo deterministico (regex) e uno del modello.',
-  observe: [
-    'Chiavi senza virgolette, virgola finale e True maiuscolo: errori tipici che rompono il parsing.',
-    'Lo schema usa type, properties, required ed enum: garantisce la forma, non la correttezza.',
-    'La regex accetta il 31 febbraio: controlla la forma, non il significato.',
+  goal: 'Vedere tre basi: un JSON scritto male, uno schema che descrive la forma dei dati e la differenza tra un controllo fatto da una regola e uno fatto dal modello.',
+  materials: ['Una chat nuova con Claude', 'Nessun file: il testo da copiare è in questa scheda'],
+  task: [
+    'Fai trovare a Claude gli errori in un JSON, senza farli correggere.',
+    'Chiedi uno schema che descriva un ordine corretto.',
+    'Chiedi una regola (regex) per riconoscere le date e verifica un caso che la regola accetta ma non dovrebbe.',
   ],
-  exam: 'Schema ≠ correttezza; deterministico (regex, codice) contro probabilistico (modello).',
-  scenes: [
+  solution: [
     {
-      id: 'json',
-      label: '1. JSON non valido',
-      description:
-        'Una chat con Claude. Chi scrive incolla un testo in formato JSON con tre errori; la tabella indica dove sono, senza correggerli.',
-      simulator: 'chat',
-      source: 'esempio',
-      title: 'nuova chat',
-      steps: [
-        {
-          kind: 'message',
-          role: 'user',
-          text: `Trova gli errori in questo JSON, senza correggerlo:
-{
-  nome: "Mario Rossi",
-  "eta": 42,
-  "ordini": ["A-101", "A-102",],
-  "premium": True
-}`,
-          note: 'Domanda al team: quanti errori vedete?',
-        },
-        { kind: 'message', role: 'assistant', text: 'Ci sono tre errori:' },
-        {
-          kind: 'table',
-          columns: ['Punto', 'Errore'],
-          rows: [
-            ['nome:', 'la chiave non è tra virgolette doppie'],
-            ['"A-102",]', 'virgola finale non ammessa'],
-            ['True', 'il booleano si scrive minuscolo: true'],
-          ],
-          observe: [0],
-        },
-      ],
+      text: 'Incolla il JSON con tre errori e chiedi di trovarli. Claude deve indicarli senza correggerli: l’obiettivo è riconoscere gli errori tipici, come le chiavi senza virgolette, la virgola finale e il booleano scritto con la maiuscola.',
+      prompt:
+        'Trova gli errori in questo JSON, senza correggerlo:\n{\n  nome: "Mario Rossi",\n  "eta": 42,\n  "ordini": ["A-101", "A-102",],\n  "premium": True\n}',
     },
     {
-      id: 'schema',
-      label: '2. JSON Schema',
-      description:
-        'Si chiede a Claude uno schema, cioè l’elenco delle regole che un ordine deve rispettare. Il riquadro della risposta dice quali campi servono e di che tipo.',
-      simulator: 'chat',
-      source: 'esempio',
-      title: 'stessa chat',
-      steps: [
-        {
-          kind: 'message',
-          role: 'user',
-          text: 'Scrivi un JSON Schema per un ordine con: id (stringa, obbligatorio), totale (numero, obbligatorio), stato (solo: nuovo, spedito, consegnato) e note (facoltativo, può essere null).',
-        },
-        {
-          kind: 'message',
-          role: 'assistant',
-          text: `\`\`\`json
-{
-  "type": "object",
-  "properties": {
-    "id": { "type": "string" },
-    "totale": { "type": "number" },
-    "stato": { "type": "string", "enum": ["nuovo", "spedito", "consegnato"] },
-    "note": { "type": ["string", "null"] }
-  },
-  "required": ["id", "totale"]
-}
-\`\`\``,
-          observe: [1],
-          note: 'Un totale di -5 è valido per questo schema: la forma è giusta, il dato no.',
-        },
-      ],
+      text: 'Chiedi lo schema. Uno schema è l’elenco delle regole che un dato deve rispettare: quali campi ci sono, di che tipo sono e quali sono obbligatori.',
+      prompt:
+        'Scrivi un JSON Schema per un ordine con: id (stringa, obbligatorio), totale (numero, obbligatorio), stato (solo: nuovo, spedito, consegnato) e note (facoltativo, può essere null).',
     },
     {
-      id: 'regex',
-      label: '3. Regex e limite',
-      description:
-        'Claude scrive una regex, cioè un modello che riconosce le date. Poi spiega perché accetta anche una data che non esiste.',
-      simulator: 'chat',
-      source: 'esempio',
-      title: 'stessa chat',
-      steps: [
-        {
-          kind: 'message',
-          role: 'user',
-          text: 'Dammi una regex per riconoscere date nel formato GG/MM/AAAA. Poi dimmi se la regex accetta 31/02/2026 e perché questo conta.',
-        },
-        {
-          kind: 'message',
-          role: 'assistant',
-          text: `\`\`\`regex
-^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}$
-\`\`\`
-
-Sì, accetta 31/02/2026: controlla separatamente giorno e mese, ma non sa quanti giorni ha febbraio. Per la validità reale serve del codice che conosca il calendario.`,
-          observe: [2],
-          note: 'La regex dà sempre lo stesso esito: è deterministica, ma controlla solo la forma.',
-        },
-      ],
+      text: 'Chiedi la regex per le date e poi il suo limite. Una regex controlla come è scritto un dato, non se il dato esiste davvero.',
+      prompt:
+        'Dammi una regex per riconoscere date nel formato GG/MM/AAAA. Poi dimmi se la regex accetta 31/02/2026 e perché questo conta.',
     },
   ],
+  check: [
+    'Sai indicare almeno tre errori tipici di un JSON.',
+    'Sai spiegare che lo schema controlla la forma, non la correttezza: un totale di -5 passa lo schema.',
+    'Sai dire che la regex accetta 31/02/2026, perché non conosce il calendario.',
+  ],
+  exam: 'Schema ≠ correttezza; controlli deterministici (regex, codice) contro controlli fatti dal modello.',
 };

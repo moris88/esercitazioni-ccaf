@@ -1,9 +1,8 @@
-# Simulatore delle esercitazioni CCA-F
+# Esercitazioni CCA-F
 
-App React da proiettare a lezione: anima le esercitazioni nel terminale, in chat e in Claude Code.
-È tutto simulato: non chiama Claude, non esegue comandi e funziona senza rete dopo l'installazione.
+Raccolta di esercitazioni per il corso CCA-F. Ogni esercitazione ha una **traccia** (le consegne, scritte in modo chiaro anche per chi non programma) e uno **svolgimento** (i passi risolti, con il testo da copiare dove serve).
 
-Contiene 25 esercitazioni: P·0-P·8 (pre-corso) e D1·1-D5·3 (domini). Sopra ogni scena, «Cosa vediamo» spiega che cosa si vede a schermo.
+Contiene 25 esercitazioni: P·0-P·8 (pre-corso) e D1·1-D5·3 (domini).
 
 ## Avvio
 
@@ -12,36 +11,33 @@ Contiene 25 esercitazioni: P·0-P·8 (pre-corso) e D1·1-D5·3 (domini). Sopra o
 
 Poi aprire l'indirizzo mostrato (di solito http://localhost:5173).
 
-## Comandi da tastiera
+Il pulsante in alto a destra passa dal tema chiaro a quello scuro; la scelta viene ricordata.
 
-| Tasto  | Effetto                                 |
-| ------ | --------------------------------------- |
-| Spazio | Play / pausa                            |
-| →      | Completa il testo, poi passo successivo |
-| ←      | Passo precedente                        |
-| R      | Ricomincia                              |
+## Struttura
 
-F11 mette il browser a schermo intero; la linguetta ‹ nasconde l'elenco.
+- `src/exercises/`: una esercitazione per file, descritta dal tipo `Exercise` in `src/types.ts`.
+- `src/exercises/index.ts`: elenco delle esercitazioni, in ordine di programma.
+- `src/components/`: vista dell'esercitazione, barra laterale, pulsante di copia, tema.
+- `src/useTheme.ts`, `src/useHash.ts`: tema chiaro/scuro e navigazione tramite indirizzo.
+- `src/presentations.ts`: elenco delle presentazioni scaricabili.
+- `scripts/buildZip.mjs`: crea il pacchetto dei materiali (`npm run zip`).
 
 ## Modificare o aggiungere un'esercitazione
 
-Ogni esercitazione è un file in `src/exercises/`, descritto dai tipi in `src/types.ts`. Per animarne una nuova:
-creare il file e aggiungerlo a `src/exercises/index.ts`.
+1. Creare un file in `src/exercises/` che esporta un oggetto di tipo `Exercise`.
+2. Aggiungerlo all'elenco in `src/exercises/index.ts`.
+3. Eseguire `npm test`: il test controlla che i campi siano compilati.
 
-Ogni scena dichiara `source`: `reale` (output registrato), `esempio` (scritto per la lezione) o `kit`
-(dati del kit). L'etichetta compare sempre nella finestra simulata.
+## Materiali di esempio
 
-## Verifiche
+Alcune esercitazioni citano file di esempio (cartelle `cartella-prova/` e `kit/`, i documenti di procedura, le fatture). Questi file non sono nel repository: vanno forniti a parte, con gli stessi nomi citati nelle esercitazioni.
 
-`npm run lint`, `npm test`, `npm run build`
+Il bottone «Scarica materiali» nella barra laterale punta a `public/materiali-corso.zip`, che si crea con `npm run zip` (serve PowerShell, su Windows) quando i materiali sono disponibili.
 
-## Materiali scaricabili
+## Comandi di verifica
 
-Il bottone «Scarica materiali» nella barra laterale scarica `materiali-corso.zip` con `cartella-prova`, `kit`
-e i due PDF della cartella superiore. Quei file non sono nel repository, quindi lo zip si crea in locale con
-`npm run zip` (PowerShell, su Windows) e si committa in `public/`. Rilanciarlo dopo ogni modifica ai materiali o ai PDF.
-
-## Generare i PDF
-
-`npm run pdf` ricrea `Esercitazioni_pratiche.pdf` e `Guida_setup_e_avvio.pdf` nella cartella superiore (serve Microsoft Edge).
-I passi per chi si esercita da solo sono in `guide/practice*.ts`; il resto arriva da `src/exercises/`.
+    npm run format
+    npm run lint
+    npm test
+    npm run build
+    npm audit

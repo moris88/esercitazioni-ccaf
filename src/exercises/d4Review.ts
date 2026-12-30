@@ -6,82 +6,38 @@ export const DISCOUNT_RULES =
 export const d4Review: Exercise = {
   id: 'd4-3',
   code: 'D4·3',
-  lesson: 'Batch, revisione e cache',
+  area: 'Dominio 4 · Batch, revisione e cache',
   title: 'Autorevisione contro revisione indipendente',
   place: 'Claude Code',
   minutes: 8,
-  goal: 'Confrontare la revisione fatta nella stessa sessione che ha scritto il documento con quella di una sessione nuova.',
-  observe: [
-    'La prima revisione conosce già il perché di ogni scelta: rischia di confermarle.',
-    'La sessione nuova parte solo dai requisiti e dal documento.',
-    'Il risultato varia: nella prova registrata l’autorevisione ha trovato più punti. Una prova sola non basta per giudicare.',
+  goal: 'Confrontare la revisione fatta nella stessa conversazione che ha scritto il documento con quella fatta in una conversazione nuova.',
+  materials: [
+    'Una cartella di prova con la cartella procedure/ (il file sconti.md lo crea Claude)',
+    'Un terminale aperto nella cartella di prova, con Claude Code avviato',
   ],
-  exam: 'Bias del contesto di ragionamento: chi genera non revisiona; sessione indipendente.',
-  scenes: [
+  task: [
+    'Fai scrivere una procedura sugli sconti.',
+    'Chiedi la revisione nella stessa conversazione che l’ha scritta.',
+    'Esci, riavvia e chiedi una revisione indipendente. Confronta.',
+  ],
+  solution: [
     {
-      id: 'scrittura',
-      label: '1. Scrivere la procedura',
-      description:
-        'Claude scrive una procedura sugli sconti partendo da cinque regole. Sotto la richiesta si vedono alcuni passaggi salvati nel documento.',
-      simulator: 'code',
-      source: 'reale',
-      title: 'cartella-prova · sessione 1 · modello sonnet',
-      steps: [
-        {
-          kind: 'message',
-          role: 'user',
-          text: `Scrivi in procedure/sconti.md una breve procedura per gli operatori con queste regole: ${DISCOUNT_RULES}. Procedi senza fare domande.`,
-        },
-        {
-          kind: 'tool',
-          name: 'Write',
-          input: 'procedure\\sconti.md',
-          result:
-            '[…]\n3. Se il codice è BENVENUTO, controlla che il totale sia superiore a 50 €. Un totale di esattamente 50 € non è valido. […]\n6. Se il risultato è negativo, imposta il totale a 0,00 €. […]\n7. Arrotonda il totale finale a 2 decimali.',
-          status: 'ok',
-          note: 'Domanda al team: quali casi non sono previsti?',
-        },
-      ],
+      text: 'Nella prima conversazione chiedi di scrivere una procedura con le regole sugli sconti, senza fare domande.',
+      prompt: `Scrivi in procedure/sconti.md una breve procedura per gli operatori con queste regole: ${DISCOUNT_RULES}. Procedi senza fare domande.`,
     },
     {
-      id: 'confronto',
-      label: '2. Due revisioni',
-      description:
-        'A sinistra rivede il documento la sessione che l’ha scritto, a destra una sessione nuova che conosce solo le regole. Confrontate quanti dubbi emergono.',
-      simulator: 'code',
-      source: 'reale',
-      title: 'stesso documento, due sessioni · modello sonnet',
-      panes: ['Sessione 1 · chi ha scritto', 'Sessione 2 · indipendente'],
-      steps: [
-        {
-          kind: 'message',
-          role: 'user',
-          pane: 0,
-          text: 'Rivedi la procedura che hai scritto e dimmi in breve se ci sono problemi.',
-        },
-        {
-          kind: 'message',
-          role: 'assistant',
-          pane: 0,
-          text: '[…] Il calcolo è corretto, ma ci sono alcuni punti poco chiari:\n1. Totale di riferimento […]\n2. Flusso dei passaggi […]\n3. Arrotondamento […]\n4. Formato del codice […]\n5. Più codici […]\n6. Punto 6 […]',
-          observe: [0],
-        },
-        {
-          kind: 'message',
-          role: 'user',
-          pane: 1,
-          text: `Rivedi procedure/sconti.md rispetto a queste regole e dimmi in breve se ci sono problemi: ${DISCOUNT_RULES}.`,
-        },
-        { kind: 'tool', name: 'Read', input: 'procedure\\sconti.md', status: 'ok', pane: 1, observe: [1] },
-        {
-          kind: 'message',
-          role: 'assistant',
-          pane: 1,
-          text: '[…] rispetta tutte le regole che mi hai dato e non ci sono problemi. […]\nDue note minori, che non sono errori: […]',
-          observe: [2],
-          note: 'Risultato opposto a quello atteso: qui la sessione nuova ha controllato solo le regole date. Anche il prompt conta.',
-        },
-      ],
+      text: 'Nella stessa conversazione chiedi la revisione. Claude tende a confermare il proprio lavoro: annota quanti problemi trova.',
+      prompt: 'Rivedi la procedura che hai scritto e dimmi in breve se ci sono problemi.',
+    },
+    {
+      text: 'Esci con /exit, riavvia claude e chiedi una revisione del file, rispetto alle regole originali.',
+      prompt: `Rivedi procedure/sconti.md rispetto a queste regole e dimmi in breve se ci sono problemi: ${DISCOUNT_RULES}.`,
     },
   ],
+  check: [
+    'Hai confrontato i problemi trovati nelle due revisioni.',
+    'La revisione indipendente ha trovato problemi che la prima non aveva segnalato, oppure li ha confermati con un motivo.',
+    'Sai spiegare perché chi ha scritto un testo lo rilegge con più indulgenza.',
+  ],
+  exam: 'Chi genera non revisiona da solo: serve una conversazione indipendente.',
 };
