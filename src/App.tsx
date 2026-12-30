@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { ExerciseView } from './components/ExerciseView';
 import { Sidebar } from './components/Sidebar';
 import { ThemeToggle } from './components/ThemeToggle';
+import { TheoryView } from './components/TheoryView';
 import { exercises } from './exercises';
+import { theory } from './theory';
 import { useHash } from './useHash';
 import { useTheme } from './useTheme';
 
@@ -10,6 +12,9 @@ import { useTheme } from './useTheme';
 const DESKTOP_QUERY = '(min-width: 64rem)';
 
 const isDesktop = () => window.matchMedia(DESKTOP_QUERY).matches;
+
+/** Teoria ed esercitazioni in ordine di lettura: servono per i pulsanti avanti e indietro */
+const pages = [...theory, ...exercises];
 
 export function App() {
   const hash = useHash();
@@ -19,8 +24,13 @@ export function App() {
   const closeOnNarrow = () => {
     if (!isDesktop()) setMenuOpen(false);
   };
-  // Senza frammento nell'URL si apre la prima esercitazione
-  const exercise = exercises.find(({ id }) => id === hash) ?? exercises[0];
+  // Senza frammento nell'URL si apre la prima pagina di teoria
+  const exercise = exercises.find(({ id }) => id === hash);
+  const page = theory.find(({ id }) => id === hash) ?? (exercise ? undefined : theory[0]);
+  const currentId = exercise?.id ?? page?.id ?? theory[0].id;
+  const index = pages.findIndex(({ id }) => id === currentId);
+  const previous = pages[index - 1];
+  const next = pages[index + 1];
 
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh lg:flex-row">
@@ -44,7 +54,9 @@ export function App() {
           className="fixed inset-0 z-20 bg-ink/40 lg:hidden"
         />
       )}
-      {menuOpen && <Sidebar exercises={exercises} currentId={exercise.id} onNavigate={closeOnNarrow} />}
+      {menuOpen && (
+        <Sidebar theory={theory} exercises={exercises} currentId={currentId} onNavigate={closeOnNarrow} />
+      )}
       <button
         type="button"
         aria-label={menuOpen ? "Nascondi l'elenco" : "Mostra l'elenco"}
@@ -53,7 +65,11 @@ export function App() {
       >
         {menuOpen ? '‹' : '›'}
       </button>
-      <ExerciseView key={exercise.id} exercise={exercise} />
+      {exercise ? (
+        <ExerciseView key={exercise.id} exercise={exercise} />
+      ) : (
+        <TheoryView key={currentId} theory={page ?? theory[0]} previous={previous} next={next} />
+      )}
     </div>
   );
 }

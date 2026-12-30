@@ -27,3 +27,20 @@ export interface Exercise {
   /** Collegamento con l'esame */
   exam: string;
 }
+
+/** Un blocco di una pagina di teoria */
+export type TheoryBlock =
+  | { kind: 'text'; text: string }
+  | { kind: 'list'; items: string[] }
+  | { kind: 'code'; text: string }
+  | { kind: 'note'; text: string };
+
+/** Pagina di sola spiegazione, letta prima delle esercitazioni */
+export interface Theory {
+  id: string;
+  code: string;
+  title: string;
+  /** Che cosa si legge in questa pagina, in una frase */
+  summary: string;
+  blocks: TheoryBlock[];
+}

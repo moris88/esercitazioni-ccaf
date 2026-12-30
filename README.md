@@ -2,7 +2,7 @@
 
 Raccolta di esercitazioni per il corso CCA-F. Ogni esercitazione ha una **traccia** (le consegne, scritte in modo chiaro anche per chi non programma) e uno **svolgimento** (i passi risolti, con il testo da copiare dove serve).
 
-Contiene 25 esercitazioni: P·0-P·8 (pre-corso) e D1·1-D5·3 (domini).
+Contiene quattro pagine di teoria (T·1-T·4), da leggere prima del pre-corso, e 25 esercitazioni: P·0-P·8 (pre-corso) e D1·1-D5·3 (domini).
 
 ## Avvio
 
